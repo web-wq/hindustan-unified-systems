@@ -1,0 +1,407 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PublicForm {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model CalendarEvent {
+  id          String   @id @default(uuid())
+  title       String
+  date        String   // Format: YYYY-MM-DD
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+model StudentAdmission {
+  id                String   @id @default(uuid())
+  studentUniqueId   String?  @unique  // Auto-generated: instiId + 4-digit sequence e.g. TG17C001260001
+  district          String
+  schoolName        String
+  studentName       String
+  fatherName        String
+  dob               String   // Using String for simplicity with HTML date input
+  className         String   // 'class' is a reserved word
+  aadharNo          String
+  address           String
+  phoneNo           String
+  studentSignature  String   // Base64
+  principalSignature String  // Base64
+  seal              String   // Base64
+  instiId           String?  // Linked to InstiRegister.uniqueId
+  createdAt         DateTime @default(now())
+
+  // Personal Details
+  gender            String?
+  bloodGroup        String?
+  scoutGuide        String?  // Scout / Guide
+
+  // Parent Details
+  motherName        String?
+  parentEmail       String?
+  
+  // School Data Entry Fields
+  udise             String?
+  management        String?
+  mandal            String?
+  // address already exists
+  chairmanName      String?
+  chairmanMobile    String?
+  headName          String?
+  headPhone         String?
+  altPhone          String?
+  principalEmail    String?
+  instiEmail        String?
+  coordinatorName   String?
+  coordinatorMobile String?
+  mouStatus         String?
+  mouStart          String?
+  mouEnd            String?
+  enrollmentEstimate String?
+  notes             String?
+  staffCount        String?
+  studentCount      String?
+  totalClasses      String?
+  feesCollected     String?
+  recentUpdates     String?
+  status            String   @default("PENDING") // PENDING | APPROVED | DECLINED
+}
+
+model TrainerRegistration {
+  id          String   @id @default(uuid())
+  uniqueId    String   @unique  // Format: TRAI-HSGA-0001
+  fullName    String
+  phoneNo     String
+  email       String
+  role        String   @default("N/A")
+  department  String   @default("N/A")
+  district    String
+  password    String
+  status      String   @default("PENDING") // PENDING | APPROVED | DECLINED
+  
+  // Profile Completion
+  isProfileComplete Boolean @default(false)
+  
+  // Section II: Personal Information
+  firstName         String?
+  middleName        String?
+  lastName          String?
+  fatherName        String?
+  motherName        String?
+  spouseName        String?
+  dob               String?
+  age               String?
+  gender            String?
+  nationality       String?
+  religion          String?
+  caste             String?
+  category          String?
+  maritalStatus     String?
+  bloodGroup        String?
+  aadharNo          String?
+  panNo             String?
+  voterId           String?
+  isPhysicallyChallenged Boolean @default(false)
+  disabilityType    String?
+  
+  // Section III: Contact Information
+  permanentAddress  Json?    // {doorNo, street, village, mandal, district, state, pincode}
+  presentAddress    Json?    // {doorNo, street, village, mandal, district, state, pincode, isSameAsPermanent}
+  alternatePhone    String?
+  whatsAppNo        String?
+  emergencyContactName String?
+  emergencyContactPhone String?
+  emergencyRelationship String?
+  
+  // Section IV, V, VI (Table Data stored as JSON arrays)
+  educationData     Json?    // Array of {degree, board, year, percentage, division, subjects}
+  experienceData    Json?    // Array of {org, designation, from, to, experience, nature}
+  scoutExperience   Json?    // {wasScout, orgName, section, award, duration}
+  scoutTrainingCamps Json?   // Array of {campName, conductedBy, venue, duration, certificateNo}
+  scoutWarrantInfo  Json?    // {warrantNo, authority, issueDate, expiryDate}
+  
+  // Section VII & VIII
+  specialSkills     Json?    // Array of {skill, level}
+  languagesKnown    Json?    // Array of {language, read, write, speak}
+  
+  // Section IX: Physical Fitness
+  height            String?
+  weight            String?
+  chestNormal       String?
+  chestExpanded     String?
+  eyeSightLeft      String?
+  eyeSightRight     String?
+  medicalConditions String?
+  regularMedication String?
+  allergies         String?
+  majorSurgery      String?
+  isPhysicallyFit   Boolean @default(false)
+  
+  // Section X: Bank Account
+  bankAccountName   String?
+  bankName          String?
+  branchName        String?
+  accountNumber     String?
+  ifscCode          String?
+  accountType       String?
+  upiId             String?
+  
+  // Section XI: References
+  reference1        Json?    // {name, designation, org, phone, email, address, relationship, duration}
+  reference2        Json?    // {name, designation, org, phone, email, address, relationship, duration}
+  
+  // Section XII: Legal
+  legalBackground   Json?    // {convicted, pending, dismissed, debarred, disciplinary}
+  
+  // Section XIII: Checklist
+  documentChecklist Json?    // {photo, aadhar, pan, ssc, inter, graduation, etc.}
+  
+  approvedAt  DateTime?    // Date of admin approval
+  createdAt   DateTime @default(now())
+}
+
+model InstiRegister {
+  id          String   @id @default(uuid())
+  uniqueId    String   @unique  // Format: INST-HSGA-0001
+  instiName   String
+  instiType   String   // SCHOOL | COLLEGE | OTHER
+  headName    String
+  phoneNo     String
+  email       String
+  district    String
+  password    String
+  status      String   @default("PENDING") // PENDING | APPROVED | DECLINED
+  trainerId   String?  // Linked to TrainerRegistration.uniqueId
+  
+  // Profile Fields
+  udise             String?
+  management        String?
+  mandal            String?
+  address           String?
+  chairmanName      String?
+  chairmanMobile    String?
+  headPhone         String?
+  altPhone          String?
+  principalEmail    String?
+  coordinatorName   String?
+  coordinatorMobile String?
+  mouStatus         String?  @default("PENDING") // PENDING | SIGNED
+  mouStart          String?  // Date string
+  mouEnd            String?  // Date string
+  enrollmentEstimate String?
+  notes             String?
+  staffCount        String?
+  studentCount      String?
+  totalClasses      String?
+  feesCollected     String?
+  remarks           String?
+  recentUpdates     String?
+  
+  isProfileComplete Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+}
+
+model ContactSubmission {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  phone     String?
+  subject   String?
+  createdAt DateTime @default(now())
+}
+
+model DonationSubmission {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  amount    String
+  pan       String?
+  address   String?
+  phone     String?
+  createdAt DateTime @default(now())
+}
+
+model JobPosting {
+  id          String   @id @default(uuid())
+  title       String
+  role        String
+  type        String   // Full-time, Part-time, etc.
+  location    String?
+  description String
+  deadline    String?  // Date string
+  createdAt   DateTime @default(now())
+  active      Boolean  @default(true)
+}
+
+model JobApplication {
+  id          String   @id @default(uuid())
+  jobId       String
+  applicantName String
+  email       String
+  phone       String
+  resumeUrl   String   // URL to uploaded resume
+  coverLetter String?
+  createdAt   DateTime @default(now())
+}
+
+model Documentation {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  fileUrl     String   // URL to uploaded document
+  category    String?
+  createdAt   DateTime @default(now())
+}
+
+model MembershipApplication {
+  id                    String   @id @default(uuid())
+  candidateName         String
+  fatherName            String
+  motherName            String
+  qualification         String
+  occupation            String
+  nationality           String
+  religion              String
+  dob                   String
+  aadhar                String
+  address               String
+  pincode               String
+  phone                 String
+  email                 String
+  emergencyContactName  String
+  emergencyRelationship String
+  declaration           Boolean  @default(false)
+  place                 String
+  date                  String
+  availableDays         String   @default("") // Comma separated days
+  
+  // For Office Use Only
+  membershipId          String?
+  categoryApproved      String?
+  approvalDate          String?
+  authorizedSignatory   String?
+  
+  status                String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  
+  createdAt             DateTime @default(now())
+}
+
+model VolunteerApplication {
+  id                String   @id @default(uuid())
+  firstName         String
+  middleName        String?
+  lastName          String
+  dob               String
+  gender            String
+  street            String
+  city              String
+  state             String
+  postalCode        String
+  phone             String
+  email             String
+  emergencyName     String
+  emergencyRelation String
+  emergencyPhone    String
+  qualification     String
+  graduationYear    String
+  currentOccupation String
+  employer          String?
+  previousExperience String?
+  skills            String
+  interests         String
+  availableDays     String   // Comma separated
+  preferredTime     String   // Morning/Afternoon/Evening
+  declaration       Boolean  @default(false)
+  photo             String?  // Base64 image
+  
+  // Office Use
+  receivedOn        String?
+  officeSignature   String?
+  officeDate        String?
+  interviewDate     String?
+  isAccepted        String?  // Yes/No
+  assignedUnit      String?
+  remarks           String?
+  
+  status            String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  createdAt         DateTime @default(now())
+}
+
+model UniformOrder {
+  id            String   @id @default(uuid())
+  instiId       String   // Institution uniqueId
+  studentName   String
+  className     String
+  quantity      Int      @default(1)
+  uniformType   String   // e.g. "Shirt", "Pants", "Full Set"
+  size          String?
+  amount        Float    @default(0)
+  status        String   @default("ORDERED") // ORDERED | DELIVERED
+  createdAt     DateTime @default(now())
+}
+
+model AmountCollected {
+  id            String   @id @default(uuid())
+  instiId       String   // Institution uniqueId
+  type          String   // e.g. "Uniform Fee", "Registration Fee", "Membership Fee"
+  amount        Float
+  description   String?
+  collectedFrom String?  // Student name or "General"
+  createdAt     DateTime @default(now())
+}
+
+model Attendance {
+  id          String   @id @default(uuid())
+  studentId   String   // StudentAdmission.id
+  instiId     String   // InstiRegister.uniqueId
+  trainerId   String   // TrainerRegistration.uniqueId
+  date        String   // Format: YYYY-MM-DD
+  status      String   // PRESENT | ABSENT | LEAVE
+  createdAt   DateTime @default(now())
+
+  @@unique([studentId, date])
+}
+
+model Alert {
+  id          String   @id @default(uuid())
+  title       String
+  message     String
+  target      String   // ALL | TRAINER | INSTITUTION
+  targetId    String?  // Specific trainer/insti uniqueId, null = broadcast to all of target type
+  priority    String   @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  createdAt   DateTime @default(now())
+}
+
+model AlertRead {
+  id        String   @id @default(uuid())
+  alertId   String
+  readerId  String   // The uniqueId of the trainer or institution that read it
+  readAt    DateTime @default(now())
+
+  @@unique([alertId, readerId])
+}
+
+model DocRegistration {
+  id          String   @id @default(uuid())
+  uniqueId    String   @unique  // Format: DOC-HSGA-0001
+  fullName    String
+  phoneNo     String
+  email       String
+  district    String
+  password    String
+  status      String   @default("PENDING") // PENDING | APPROVED | DECLINED
+  approvedAt  DateTime?    
+  createdAt   DateTime @default(now())
+}
